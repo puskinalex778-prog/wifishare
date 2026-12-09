@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Wi-Fi волны + стрелка обмена -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,32c-12.5,0 -23.8,5.1 -31.9,13.3l5.7,5.7c6.7,-6.7 16,-10.9 26.2,-10.9s19.5,4.2 26.2,10.9l5.7,-5.7C77.8,37.1 66.5,32 54,32z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,46c-8.6,0 -16.4,3.5 -22,9.2l5.7,5.7c4.2,-4.2 10,-6.8 16.3,-6.8s12.1,2.6 16.3,6.8l5.7,-5.7C70.4,49.5 62.6,46 54,46z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,60c-4.7,0 -9,1.9 -12.1,5l12.1,12.1L66.1,65C63,61.9 58.7,60 54,60z" />
+</vector>
