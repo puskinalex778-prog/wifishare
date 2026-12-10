@@ -11,10 +11,13 @@ import android.graphics.Color
 import android.os.BatteryManager
 import android.os.Environment
 import android.os.StatFs
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.glasswidgets.app.MainActivity
 import com.glasswidgets.app.R
+import com.glasswidgets.app.data.WeatherService
+import com.glasswidgets.app.data.WidgetKind
 import com.glasswidgets.app.data.WidgetPreferences
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -25,10 +28,14 @@ import kotlin.math.abs
 object WidgetUpdater {
 
     const val ACTION_SLIDESHOW_NEXT = "com.glasswidgets.app.ACTION_SLIDESHOW_NEXT"
+    const val ACTION_SLIDESHOW_PREV = "com.glasswidgets.app.ACTION_SLIDESHOW_PREV"
     const val ACTION_TOGGLE_NOTE = "com.glasswidgets.app.ACTION_TOGGLE_NOTE"
     const val EXTRA_NOTE_INDEX = "note_index"
     const val ACTION_REFRESH_SYSTEM = "com.glasswidgets.app.ACTION_REFRESH_SYSTEM"
     const val ACTION_NEXT_QUOTE = "com.glasswidgets.app.ACTION_NEXT_QUOTE"
+    const val ACTION_REFRESH_WEATHER = "com.glasswidgets.app.ACTION_REFRESH_WEATHER"
+    const val ACTION_HABIT_INC = "com.glasswidgets.app.ACTION_HABIT_INC"
+    const val ACTION_HABIT_DEC = "com.glasswidgets.app.ACTION_HABIT_DEC"
 
     fun updateAllWidgets(context: Context) {
         updateDigitalClock(context)
@@ -40,6 +47,8 @@ object WidgetUpdater {
         updateCalendarWidget(context)
         updateSystemWidget(context)
         updateQuoteWidget(context)
+        updateWeatherWidget(context)
+        updateHabitWidget(context)
     }
 
     fun requestPinWidget(context: Context, providerClass: Class<*>): Boolean {
@@ -53,10 +62,33 @@ object WidgetUpdater {
         }
     }
 
-    private fun openAppPendingIntent(context: Context, requestCode: Int, tabIndex: Int = 0): PendingIntent {
+    fun resolveWidgetKindForId(context: Context, appWidgetId: Int): WidgetKind? {
+        if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return null
+        val info = AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId) ?: return null
+        return when (info.provider.className) {
+            DigitalClockWidgetProvider::class.java.name -> WidgetKind.DIGITAL_CLOCK
+            AnalogClockWidgetProvider::class.java.name -> WidgetKind.ANALOG_CLOCK
+            PhotoWidgetProvider::class.java.name -> WidgetKind.PHOTO
+            SlideshowWidgetProvider::class.java.name -> WidgetKind.SLIDESHOW
+            DayCounterWidgetProvider::class.java.name -> WidgetKind.DAY_COUNTER
+            NotesWidgetProvider::class.java.name -> WidgetKind.NOTES
+            CalendarWidgetProvider::class.java.name -> WidgetKind.CALENDAR
+            SystemWidgetProvider::class.java.name -> WidgetKind.SYSTEM
+            QuoteWidgetProvider::class.java.name -> WidgetKind.QUOTE
+            WeatherWidgetProvider::class.java.name -> WidgetKind.WEATHER
+            HabitWidgetProvider::class.java.name -> WidgetKind.HABIT
+            else -> null
+        }
+    }
+
+    private fun openWidgetEditorPendingIntent(
+        context: Context,
+        requestCode: Int,
+        kind: WidgetKind
+    ): PendingIntent {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("open_tab", tabIndex)
+            putExtra("open_widget", kind.id)
         }
         return PendingIntent.getActivity(
             context,
@@ -75,21 +107,37 @@ object WidgetUpdater {
         val colors = settings.resolveColors()
         val bg = GlassBitmapRenderer.renderGlassPanel(560, 260, colors)
 
+        val fmt24 = if (settings.clockShowSeconds) "HH:mm:ss" else "HH:mm"
+        val fmt12 = if (settings.clockShowSeconds) "hh:mm:ss a" else "hh:mm a"
+
         val views = RemoteViews(context.packageName, R.layout.widget_digital_clock).apply {
             setImageViewBitmap(R.id.widget_bg, bg)
-            setTextViewText(R.id.tv_clock_label, settings.clockLabel.ifBlank { "GLASS STUDIO" }.uppercase(Locale.getDefault()))
-            setTextColor(R.id.tv_clock_label, colors.accentArgb)
+            val lbl = settings.clockLabel.trim()
+            if (lbl.isEmpty()) {
+                setViewVisibility(R.id.tv_clock_label, View.GONE)
+            } else {
+                setViewVisibility(R.id.tv_clock_label, View.VISIBLE)
+                setTextViewText(R.id.tv_clock_label, lbl.uppercase(Locale.getDefault()))
+                setTextColor(R.id.tv_clock_label, colors.accentArgb)
+            }
 
             if (settings.clockUse24Hour) {
-                setCharSequence(R.id.tc_time, "setFormat12Hour", "HH:mm")
-                setCharSequence(R.id.tc_time, "setFormat24Hour", "HH:mm")
+                setCharSequence(R.id.tc_time, "setFormat12Hour", fmt24)
+                setCharSequence(R.id.tc_time, "setFormat24Hour", fmt24)
             } else {
-                setCharSequence(R.id.tc_time, "setFormat12Hour", "hh:mm a")
-                setCharSequence(R.id.tc_time, "setFormat24Hour", "hh:mm a")
+                setCharSequence(R.id.tc_time, "setFormat12Hour", fmt12)
+                setCharSequence(R.id.tc_time, "setFormat24Hour", fmt12)
             }
+            setTextViewTextSize(R.id.tc_time, TypedValue.COMPLEX_UNIT_SP, settings.clockFontSizeSp.coerceIn(32f, 60f))
             setTextColor(R.id.tc_time, Color.WHITE)
-            setTextColor(R.id.tc_date, GlassBitmapRenderer.blendWithAlpha(colors.secondaryArgb, 235))
-            setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context, 101, 2))
+
+            if (settings.clockShowDate) {
+                setViewVisibility(R.id.tc_date, View.VISIBLE)
+                setTextColor(R.id.tc_date, GlassBitmapRenderer.blendWithAlpha(colors.secondaryArgb, 235))
+            } else {
+                setViewVisibility(R.id.tc_date, View.GONE)
+            }
+            setOnClickPendingIntent(R.id.widget_root, openWidgetEditorPendingIntent(context, 101, WidgetKind.DIGITAL_CLOCK))
         }
         ids.forEach { manager.updateAppWidget(it, views) }
     }
@@ -105,7 +153,7 @@ object WidgetUpdater {
 
         val views = RemoteViews(context.packageName, R.layout.widget_analog_clock).apply {
             setImageViewBitmap(R.id.widget_bg, bg)
-            setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context, 102, 1))
+            setOnClickPendingIntent(R.id.widget_root, openWidgetEditorPendingIntent(context, 102, WidgetKind.ANALOG_CLOCK))
         }
         ids.forEach { manager.updateAppWidget(it, views) }
     }
@@ -122,12 +170,13 @@ object WidgetUpdater {
             shape = settings.photoShape,
             caption = settings.photoCaption,
             colors = colors,
+            dimPercent = settings.photoDimPercent,
             sizePx = 520
         )
 
         val views = RemoteViews(context.packageName, R.layout.widget_photo).apply {
             setImageViewBitmap(R.id.iv_photo, photoBmp)
-            setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context, 103, 2))
+            setOnClickPendingIntent(R.id.widget_root, openWidgetEditorPendingIntent(context, 103, WidgetKind.PHOTO))
         }
         ids.forEach { manager.updateAppWidget(it, views) }
     }
@@ -148,16 +197,20 @@ object WidgetUpdater {
             shape = settings.photoShape,
             caption = "",
             colors = colors,
+            dimPercent = settings.photoDimPercent,
             sizePx = 540
         )
 
-        val nextIntent = Intent(context, SlideshowWidgetProvider::class.java).apply {
-            action = ACTION_SLIDESHOW_NEXT
-        }
         val nextPi = PendingIntent.getBroadcast(
             context,
             204,
-            nextIntent,
+            Intent(context, SlideshowWidgetProvider::class.java).apply { action = ACTION_SLIDESHOW_NEXT },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val prevPi = PendingIntent.getBroadcast(
+            context,
+            205,
+            Intent(context, SlideshowWidgetProvider::class.java).apply { action = ACTION_SLIDESHOW_PREV },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -165,12 +218,22 @@ object WidgetUpdater {
             setImageViewBitmap(R.id.iv_slideshow_photo, photoBmp)
             if (list.isNotEmpty()) {
                 setViewVisibility(R.id.tv_slideshow_badge, View.VISIBLE)
-                setTextViewText(R.id.tv_slideshow_badge, "${currentIdx + 1} / ${list.size}  ↻")
+                setViewVisibility(R.id.btn_slideshow_prev, View.VISIBLE)
+                setViewVisibility(R.id.btn_slideshow_next, View.VISIBLE)
+                setTextViewText(R.id.tv_slideshow_badge, "${currentIdx + 1} / ${list.size}")
                 setTextColor(R.id.tv_slideshow_badge, colors.accentArgb)
-                setOnClickPendingIntent(R.id.widget_root, nextPi)
+                setOnClickPendingIntent(R.id.btn_slideshow_next, nextPi)
+                setOnClickPendingIntent(R.id.btn_slideshow_prev, prevPi)
+                setOnClickPendingIntent(R.id.iv_slideshow_photo, nextPi)
+                setOnClickPendingIntent(R.id.tv_slideshow_badge, openWidgetEditorPendingIntent(context, 104, WidgetKind.SLIDESHOW))
             } else {
-                setViewVisibility(R.id.tv_slideshow_badge, View.GONE)
-                setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context, 104, 2))
+                setViewVisibility(R.id.btn_slideshow_prev, View.GONE)
+                setViewVisibility(R.id.btn_slideshow_next, View.GONE)
+                setTextViewText(R.id.tv_slideshow_badge, "Выбрать фото")
+                setTextColor(R.id.tv_slideshow_badge, colors.accentArgb)
+                val openEditor = openWidgetEditorPendingIntent(context, 104, WidgetKind.SLIDESHOW)
+                setOnClickPendingIntent(R.id.widget_root, openEditor)
+                setOnClickPendingIntent(R.id.iv_slideshow_photo, openEditor)
             }
         }
         ids.forEach { manager.updateAppWidget(it, views) }
@@ -207,7 +270,7 @@ object WidgetUpdater {
             setTextViewText(R.id.tv_counter_days, displayDays.toString())
             setTextColor(R.id.tv_counter_days, colors.accentArgb)
             setTextViewText(R.id.tv_counter_sub, subtitle)
-            setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context, 105, 2))
+            setOnClickPendingIntent(R.id.widget_root, openWidgetEditorPendingIntent(context, 105, WidgetKind.DAY_COUNTER))
         }
         ids.forEach { manager.updateAppWidget(it, views) }
     }
@@ -230,18 +293,20 @@ object WidgetUpdater {
             R.id.tv_note_3,
             R.id.tv_note_4
         )
+        val openEditor = openWidgetEditorPendingIntent(context, 106, WidgetKind.NOTES)
 
         val views = RemoteViews(context.packageName, R.layout.widget_notes).apply {
             setImageViewBitmap(R.id.widget_bg, bg)
             setTextViewText(R.id.tv_notes_header, "Заметки • $doneCount/${notes.size}")
             setTextColor(R.id.tv_notes_header, colors.accentArgb)
-            setOnClickPendingIntent(R.id.btn_notes_add, openAppPendingIntent(context, 106, 2))
+            setOnClickPendingIntent(R.id.btn_notes_add, openEditor)
+            setOnClickPendingIntent(R.id.tv_notes_header, openEditor)
 
             if (notes.isEmpty()) {
                 setViewVisibility(rowIds[0], View.VISIBLE)
                 setTextViewText(rowIds[0], "Нажмите «+ Добавить» для создания задачи")
                 setTextColor(rowIds[0], Color.argb(170, 203, 213, 225))
-                setOnClickPendingIntent(rowIds[0], openAppPendingIntent(context, 106, 2))
+                setOnClickPendingIntent(rowIds[0], openEditor)
                 for (i in 1 until rowIds.size) {
                     setViewVisibility(rowIds[i], View.GONE)
                 }
@@ -287,7 +352,7 @@ object WidgetUpdater {
 
         val views = RemoteViews(context.packageName, R.layout.widget_calendar).apply {
             setImageViewBitmap(R.id.iv_calendar, calBmp)
-            setOnClickPendingIntent(R.id.widget_root, openAppPendingIntent(context, 107, 1))
+            setOnClickPendingIntent(R.id.widget_root, openWidgetEditorPendingIntent(context, 107, WidgetKind.CALENDAR))
         }
         ids.forEach { manager.updateAppWidget(it, views) }
     }
@@ -301,7 +366,6 @@ object WidgetUpdater {
         val colors = settings.resolveColors()
         val bg = GlassBitmapRenderer.renderGlassPanel(560, 260, colors)
 
-        // Battery info
         val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: 85
         val scale = batteryIntent?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
@@ -309,26 +373,21 @@ object WidgetUpdater {
         val status = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
         val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
 
-        // RAM info
         val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
         val mi = ActivityManager.MemoryInfo()
         am.getMemoryInfo(mi)
         val totalRamGb = mi.totalMem / (1024.0 * 1024.0 * 1024.0)
         val usedRamGb = (mi.totalMem - mi.availMem) / (1024.0 * 1024.0 * 1024.0)
 
-        // Storage info
         val stat = StatFs(Environment.getDataDirectory().path)
         val freeStorageGb = stat.availableBytes / (1024.0 * 1024.0 * 1024.0)
 
         val ringBmp = GlassBitmapRenderer.renderBatteryRing(pct, isCharging, colors, 220)
 
-        val refreshIntent = Intent(context, SystemWidgetProvider::class.java).apply {
-            action = ACTION_REFRESH_SYSTEM
-        }
         val refreshPi = PendingIntent.getBroadcast(
             context,
             208,
-            refreshIntent,
+            Intent(context, SystemWidgetProvider::class.java).apply { action = ACTION_REFRESH_SYSTEM },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -336,18 +395,9 @@ object WidgetUpdater {
             setImageViewBitmap(R.id.widget_bg, bg)
             setImageViewBitmap(R.id.iv_battery_ring, ringBmp)
             setTextColor(R.id.tv_sys_title, colors.accentArgb)
-            setTextViewText(
-                R.id.tv_battery_status,
-                if (isCharging) "Заряжается ⚡" else "От батареи"
-            )
-            setTextViewText(
-                R.id.tv_ram_info,
-                String.format(Locale.US, "ОЗУ: %.1f / %.1f ГБ", usedRamGb, totalRamGb)
-            )
-            setTextViewText(
-                R.id.tv_storage_info,
-                String.format(Locale.US, "Свободно: %.1f ГБ  •  ↻", freeStorageGb)
-            )
+            setTextViewText(R.id.tv_battery_status, if (isCharging) "Заряжается ⚡" else "От батареи")
+            setTextViewText(R.id.tv_ram_info, String.format(Locale.US, "ОЗУ: %.1f / %.1f ГБ", usedRamGb, totalRamGb))
+            setTextViewText(R.id.tv_storage_info, String.format(Locale.US, "Свободно: %.1f ГБ  •  ↻", freeStorageGb))
             setOnClickPendingIntent(R.id.widget_root, refreshPi)
         }
         ids.forEach { manager.updateAppWidget(it, views) }
@@ -364,13 +414,10 @@ object WidgetUpdater {
         val quotes = WidgetPreferences.getAllQuotes(settings)
         val quote = quotes[settings.quoteIndex.coerceIn(0, quotes.lastIndex)]
 
-        val nextIntent = Intent(context, QuoteWidgetProvider::class.java).apply {
-            action = ACTION_NEXT_QUOTE
-        }
         val nextPi = PendingIntent.getBroadcast(
             context,
             209,
-            nextIntent,
+            Intent(context, QuoteWidgetProvider::class.java).apply { action = ACTION_NEXT_QUOTE },
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -380,7 +427,86 @@ object WidgetUpdater {
             setTextViewText(R.id.tv_quote_body, "«$quote»")
             setOnClickPendingIntent(R.id.btn_quote_next, nextPi)
             setOnClickPendingIntent(R.id.tv_quote_body, nextPi)
-            setOnClickPendingIntent(R.id.tv_quote_header, openAppPendingIntent(context, 109, 2))
+            setOnClickPendingIntent(R.id.tv_quote_header, openWidgetEditorPendingIntent(context, 109, WidgetKind.QUOTE))
+        }
+        ids.forEach { manager.updateAppWidget(it, views) }
+    }
+
+    fun updateWeatherWidget(context: Context) {
+        val manager = AppWidgetManager.getInstance(context)
+        val ids = manager.getAppWidgetIds(ComponentName(context, WeatherWidgetProvider::class.java))
+        if (ids.isEmpty()) return
+
+        val settings = WidgetPreferences.load(context)
+        val colors = settings.resolveColors()
+        val bg = GlassBitmapRenderer.renderGlassPanel(560, 260, colors)
+
+        val (emoji, desc) = WeatherService.describeWeatherCode(settings.weatherCode)
+        val tempPrefix = if (settings.weatherTempC > 0) "+" else ""
+        val feelsPrefix = if (settings.weatherFeelsC > 0) "+" else ""
+
+        val refreshPi = PendingIntent.getBroadcast(
+            context,
+            210,
+            Intent(context, WeatherWidgetProvider::class.java).apply { action = ACTION_REFRESH_WEATHER },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val openEditor = openWidgetEditorPendingIntent(context, 110, WidgetKind.WEATHER)
+
+        val views = RemoteViews(context.packageName, R.layout.widget_weather).apply {
+            setImageViewBitmap(R.id.widget_bg, bg)
+            setTextViewText(R.id.tv_weather_emoji, emoji)
+            setTextViewText(R.id.tv_weather_city, settings.weatherCity.uppercase(Locale.getDefault()))
+            setTextColor(R.id.tv_weather_city, colors.accentArgb)
+            setTextViewText(R.id.tv_weather_desc, desc)
+            setTextViewText(
+                R.id.tv_weather_extra,
+                String.format(Locale.US, "Ощущ. %s%d° • Ветер %.1f м/с", feelsPrefix, settings.weatherFeelsC, settings.weatherWindMs)
+            )
+            setTextViewText(R.id.tv_weather_temp, "$tempPrefix${settings.weatherTempC}°")
+            setOnClickPendingIntent(R.id.btn_weather_refresh, refreshPi)
+            setOnClickPendingIntent(R.id.tv_weather_temp, refreshPi)
+            setOnClickPendingIntent(R.id.widget_root, openEditor)
+        }
+        ids.forEach { manager.updateAppWidget(it, views) }
+    }
+
+    fun updateHabitWidget(context: Context) {
+        val manager = AppWidgetManager.getInstance(context)
+        val ids = manager.getAppWidgetIds(ComponentName(context, HabitWidgetProvider::class.java))
+        if (ids.isEmpty()) return
+
+        val settings = WidgetPreferences.load(context)
+        val colors = settings.resolveColors()
+        val bg = GlassBitmapRenderer.renderGlassPanel(520, 260, colors)
+
+        val goal = settings.habitGoal.coerceAtLeast(1)
+        val pct = ((settings.habitCount * 100) / goal).coerceAtMost(999)
+
+        val incPi = PendingIntent.getBroadcast(
+            context,
+            211,
+            Intent(context, HabitWidgetProvider::class.java).apply { action = ACTION_HABIT_INC },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val decPi = PendingIntent.getBroadcast(
+            context,
+            212,
+            Intent(context, HabitWidgetProvider::class.java).apply { action = ACTION_HABIT_DEC },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val views = RemoteViews(context.packageName, R.layout.widget_habit).apply {
+            setImageViewBitmap(R.id.widget_bg, bg)
+            setTextViewText(R.id.tv_habit_title, settings.habitTitle.uppercase(Locale.getDefault()))
+            setTextColor(R.id.tv_habit_title, colors.accentArgb)
+            setTextViewText(R.id.tv_habit_value, "${settings.habitCount} / $goal")
+            setTextViewText(R.id.tv_habit_sub, "${settings.habitUnit} • $pct%")
+            setTextColor(R.id.btn_habit_inc, colors.accentArgb)
+            setOnClickPendingIntent(R.id.btn_habit_inc, incPi)
+            setOnClickPendingIntent(R.id.btn_habit_dec, decPi)
+            setOnClickPendingIntent(R.id.tv_habit_value, openWidgetEditorPendingIntent(context, 111, WidgetKind.HABIT))
+            setOnClickPendingIntent(R.id.tv_habit_title, openWidgetEditorPendingIntent(context, 111, WidgetKind.HABIT))
         }
         ids.forEach { manager.updateAppWidget(it, views) }
     }

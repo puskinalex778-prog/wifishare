@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="120dp"
+    android:viewportWidth="240"
+    android:viewportHeight="120">
+    <!-- Glass card -->
+    <path android:fillColor="#E6141022" android:strokeColor="#F472B6" android:strokeWidth="2.5"
+        android:pathData="M20,8 h200 a16,16 0 0 1 16,16 v72 a16,16 0 0 1 -16,16 h-200 a16,16 0 0 1 -16,-16 v-72 a16,16 0 0 1 16,-16 z" />
+    <!-- Top accent bar -->
+    <path android:fillColor="#44F472B6"
+        android:pathData="M78,20 h84 a7,7 0 0 1 7,7 v2 a7,7 0 0 1 -7,7 h-84 a7,7 0 0 1 -7,-7 v-2 a7,7 0 0 1 7,-7 z" />
+    <!-- Digital digits 12:45 stylized -->
+    <!-- 1 -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" android:pathData="M62,48 L62,80" />
+    <!-- 2 -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M78,50 L96,50 L96,64 L78,64 L78,80 L96,80" />
+    <!-- : -->
+    <path android:fillColor="#F472B6" android:pathData="M112,56 a3,3 0 1,1 -0.1,0 z M112,72 a3,3 0 1,1 -0.1,0 z" />
+    <!-- 4 -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="5.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M128,48 L128,65 L146,65 M146,48 L146,80" />
+    <!-- 5 -->
+    <path android:strokeColor="#38BDF8" android:strokeWidth="5.5" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M178,48 L160,48 L160,63 L178,63 L178,80 L160,80" />
+    <!-- Date bar -->
+    <path android:strokeColor="#99CBD5E1" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M86,96 L154,96" />
+</vector>

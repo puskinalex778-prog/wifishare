@@ -6,5 +6,9 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_analog_clock"
+    android:previewImage="@drawable/preview_analog_clock"
+    android:description="@string/desc_analog_clock"
+    android:configure="com.glasswidgets.app.MainActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />

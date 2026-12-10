@@ -1,13 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">GlassWidgets</string>
-    <string name="widget_digital_clock">Glass • Цифровые часы</string>
-    <string name="widget_analog_clock">Glass • Аналоговые часы</string>
-    <string name="widget_photo">Glass • Фото на экран</string>
-    <string name="widget_slideshow">Glass • Меняющиеся фото</string>
-    <string name="widget_day_counter">Glass • Счётчик дней</string>
-    <string name="widget_notes">Glass • Заметки и Чек-лист</string>
-    <string name="widget_calendar">Glass • Календарь</string>
-    <string name="widget_system">Glass • Батарея и Система</string>
-    <string name="widget_quote">Glass • Цитата дня</string>
+
+    <!-- Short, clear widget titles (no identical prefix so launchers never truncate them identically) -->
+    <string name="widget_digital_clock">Цифровые часы</string>
+    <string name="desc_digital_clock">Крупные стеклянные часы 24ч/12ч с датой, секундами и выбором шрифта</string>
+
+    <string name="widget_analog_clock">Аналоговые часы</string>
+    <string name="desc_analog_clock">Стильный круглый циферблат со стрелками в цвете вашей темы</string>
+
+    <string name="widget_photo">Фото в рамке</string>
+    <string name="desc_photo">Любое фото из галереи: стекло, круг, сердце, арка или полароид</string>
+
+    <string name="widget_slideshow">Слайд-шоу фото</string>
+    <string name="desc_slideshow">Меняющиеся фотографии по таймеру и кнопками вперёд/назад</string>
+
+    <string name="widget_day_counter">Счётчик дней</string>
+    <string name="desc_day_counter">Сколько дней осталось до события или прошло с важной даты</string>
+
+    <string name="widget_notes">Заметки и чек-лист</string>
+    <string name="desc_notes">Список дел с отметкой галочек прямо на рабочем столе</string>
+
+    <string name="widget_calendar">Календарь месяца</string>
+    <string name="desc_calendar">Сетка текущего месяца с яркой подсветкой сегодняшнего дня</string>
+
+    <string name="widget_system">Батарея и память</string>
+    <string name="desc_system">Кольцо заряда аккумулятора, ОЗУ и свободное место на телефоне</string>
+
+    <string name="widget_quote">Цитата дня</string>
+    <string name="desc_quote">Мотивация и ваши любимые фразы с переключением в одно касание</string>
+
+    <string name="widget_weather">Погода за окном</string>
+    <string name="desc_weather">Температура, ощущается как, ветер и прогноз для вашего города</string>
+
+    <string name="widget_habit">Трекер воды и целей</string>
+    <string name="desc_habit">Счётчик стаканов воды или привычек с кнопками + и − на экране</string>
 </resources>

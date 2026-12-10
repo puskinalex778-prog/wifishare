@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="120dp"
+    android:viewportWidth="240"
+    android:viewportHeight="120">
+    <path android:fillColor="#E6141022" android:strokeColor="#38BDF8" android:strokeWidth="2.5"
+        android:pathData="M20,8 h200 a16,16 0 0 1 16,16 v72 a16,16 0 0 1 -16,16 h-200 a16,16 0 0 1 -16,-16 v-72 a16,16 0 0 1 16,-16 z" />
+    <!-- Battery Ring -->
+    <path android:strokeColor="#33FFFFFF" android:strokeWidth="7" android:pathData="M56,28 A32,32 0 1,1 55.9,28 Z" />
+    <path android:strokeColor="#38BDF8" android:strokeWidth="7" android:strokeLineCap="round" android:pathData="M56,28 A32,32 0 1,1 28,76" />
+    <!-- Lightning bolt -->
+    <path android:fillColor="#F472B6" android:pathData="M58,44 L48,60 L56,60 L52,76 L64,58 L56,58 Z" />
+    <!-- System bars -->
+    <path android:strokeColor="#38BDF8" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M112,38 L168,38" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M112,58 L206,58" />
+    <path android:strokeColor="#33FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M112,80 L206,80" />
+    <path android:strokeColor="#F472B6" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M112,80 L176,80" />
+</vector>

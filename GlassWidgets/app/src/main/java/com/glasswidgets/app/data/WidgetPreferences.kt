@@ -8,12 +8,15 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
+import java.time.LocalDate
 import java.util.UUID
+import kotlin.random.Random
 
 object WidgetPreferences {
     private const val PREFS_NAME = "glass_widgets_prefs"
 
     private const val KEY_PALETTE = "palette"
+    private const val KEY_GLASS_STYLE = "glass_style"
     private const val KEY_USE_CUSTOM_HUE = "use_custom_hue"
     private const val KEY_CUSTOM_HUE = "custom_hue"
     private const val KEY_CUSTOM_SAT = "custom_sat"
@@ -22,15 +25,20 @@ object WidgetPreferences {
     private const val KEY_BORDER_GLOW = "border_glow"
 
     private const val KEY_CLOCK_24H = "clock_24h"
+    private const val KEY_CLOCK_SECONDS = "clock_seconds"
+    private const val KEY_CLOCK_SHOW_DATE = "clock_show_date"
+    private const val KEY_CLOCK_FONT_SIZE = "clock_font_size"
     private const val KEY_CLOCK_LABEL = "clock_label"
 
     private const val KEY_STATIC_PHOTO = "static_photo"
     private const val KEY_PHOTO_SHAPE = "photo_shape"
     private const val KEY_PHOTO_CAPTION = "photo_caption"
+    private const val KEY_PHOTO_DIM = "photo_dim"
 
     private const val KEY_SLIDESHOW_PATHS = "slideshow_paths"
     private const val KEY_SLIDESHOW_INDEX = "slideshow_index"
     private const val KEY_SLIDESHOW_INTERVAL = "slideshow_interval"
+    private const val KEY_SLIDESHOW_SHUFFLE = "slideshow_shuffle"
 
     private const val KEY_COUNTER_TITLE = "counter_title"
     private const val KEY_COUNTER_DATE = "counter_date"
@@ -40,6 +48,22 @@ object WidgetPreferences {
 
     private const val KEY_QUOTES_JSON = "quotes_json"
     private const val KEY_QUOTE_INDEX = "quote_index"
+
+    private const val KEY_WEATHER_CITY = "weather_city"
+    private const val KEY_WEATHER_LAT = "weather_lat"
+    private const val KEY_WEATHER_LON = "weather_lon"
+    private const val KEY_WEATHER_TEMP = "weather_temp"
+    private const val KEY_WEATHER_FEELS = "weather_feels"
+    private const val KEY_WEATHER_WIND = "weather_wind"
+    private const val KEY_WEATHER_CODE = "weather_code"
+    private const val KEY_WEATHER_LOADED = "weather_loaded"
+
+    private const val KEY_HABIT_TITLE = "habit_title"
+    private const val KEY_HABIT_UNIT = "habit_unit"
+    private const val KEY_HABIT_COUNT = "habit_count"
+    private const val KEY_HABIT_GOAL = "habit_goal"
+    private const val KEY_HABIT_AUTO_RESET = "habit_auto_reset"
+    private const val KEY_HABIT_LAST_DATE = "habit_last_date"
 
     val DEFAULT_QUOTES = listOf(
         "Маленькие шаги каждый день ведут к большим результатам.",
@@ -70,28 +94,64 @@ object WidgetPreferences {
         val notes = decodeNotes(sp.getString(KEY_NOTES_JSON, null))
         val customQuotes = decodeStringList(sp.getString(KEY_QUOTES_JSON, null))
 
+        val todayIso = LocalDate.now().toString()
+        val autoReset = sp.getBoolean(KEY_HABIT_AUTO_RESET, true)
+        val savedHabitDate = sp.getString(KEY_HABIT_LAST_DATE, todayIso) ?: todayIso
+        var habitCount = sp.getInt(KEY_HABIT_COUNT, 4)
+        if (autoReset && savedHabitDate != todayIso) {
+            habitCount = 0
+            sp.edit().putInt(KEY_HABIT_COUNT, 0).putString(KEY_HABIT_LAST_DATE, todayIso).apply()
+        }
+
         return WidgetSettings(
             palette = GlassPalette.fromId(sp.getString(KEY_PALETTE, GlassPalette.SAKURA_PINK.id)),
+            glassStyle = GlassStyle.fromId(sp.getString(KEY_GLASS_STYLE, GlassStyle.FROSTED.id)),
             useCustomHue = sp.getBoolean(KEY_USE_CUSTOM_HUE, false),
             customHue = sp.getFloat(KEY_CUSTOM_HUE, 330f),
-            customSaturation = sp.getFloat(KEY_CUSTOM_SAT, 0.78f),
-            glassOpacity = sp.getFloat(KEY_GLASS_OPACITY, 0.68f),
+            customSaturation = sp.getFloat(KEY_CUSTOM_SAT, 0.80f),
+            glassOpacity = sp.getFloat(KEY_GLASS_OPACITY, 0.72f),
             cornerRadiusDp = sp.getFloat(KEY_CORNER_RADIUS, 24f),
             borderGlow = sp.getBoolean(KEY_BORDER_GLOW, true),
+
             clockUse24Hour = sp.getBoolean(KEY_CLOCK_24H, true),
+            clockShowSeconds = sp.getBoolean(KEY_CLOCK_SECONDS, false),
+            clockShowDate = sp.getBoolean(KEY_CLOCK_SHOW_DATE, true),
+            clockFontSizeSp = sp.getFloat(KEY_CLOCK_FONT_SIZE, 46f),
             clockLabel = sp.getString(KEY_CLOCK_LABEL, "GLASS STUDIO") ?: "GLASS STUDIO",
+
             staticPhotoPath = staticPhoto,
             photoShape = PhotoShape.fromId(sp.getString(KEY_PHOTO_SHAPE, PhotoShape.ROUNDED.id)),
             photoCaption = sp.getString(KEY_PHOTO_CAPTION, "") ?: "",
+            photoDimPercent = sp.getInt(KEY_PHOTO_DIM, 0),
+
             slideshowPaths = slideshowPaths,
             slideshowIndex = sp.getInt(KEY_SLIDESHOW_INDEX, 0),
             slideshowIntervalMinutes = sp.getInt(KEY_SLIDESHOW_INTERVAL, 30),
+            slideshowShuffle = sp.getBoolean(KEY_SLIDESHOW_SHUFFLE, false),
+
             counterTitle = sp.getString(KEY_COUNTER_TITLE, "До отпуска") ?: "До отпуска",
             counterDateIso = sp.getString(KEY_COUNTER_DATE, "2027-07-01") ?: "2027-07-01",
             counterCountUp = sp.getBoolean(KEY_COUNTER_UP, false),
+
             notes = notes,
             customQuotes = customQuotes,
-            quoteIndex = sp.getInt(KEY_QUOTE_INDEX, 0)
+            quoteIndex = sp.getInt(KEY_QUOTE_INDEX, 0),
+
+            weatherCity = sp.getString(KEY_WEATHER_CITY, "Москва") ?: "Москва",
+            weatherLat = sp.getString(KEY_WEATHER_LAT, "55.7558")?.toDoubleOrNull() ?: 55.7558,
+            weatherLon = sp.getString(KEY_WEATHER_LON, "37.6173")?.toDoubleOrNull() ?: 37.6173,
+            weatherTempC = sp.getInt(KEY_WEATHER_TEMP, 21),
+            weatherFeelsC = sp.getInt(KEY_WEATHER_FEELS, 19),
+            weatherWindMs = sp.getFloat(KEY_WEATHER_WIND, 3.2f).toDouble(),
+            weatherCode = sp.getInt(KEY_WEATHER_CODE, 2),
+            weatherHasLoaded = sp.getBoolean(KEY_WEATHER_LOADED, false),
+
+            habitTitle = sp.getString(KEY_HABIT_TITLE, "💧 Вода за день") ?: "💧 Вода за день",
+            habitUnit = sp.getString(KEY_HABIT_UNIT, "стаканов") ?: "стаканов",
+            habitCount = habitCount,
+            habitGoal = sp.getInt(KEY_HABIT_GOAL, 8).coerceAtLeast(1),
+            habitAutoResetDaily = autoReset,
+            habitLastDateIso = todayIso
         )
     }
 
@@ -99,26 +159,53 @@ object WidgetPreferences {
         val sp = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         sp.edit()
             .putString(KEY_PALETTE, settings.palette.id)
+            .putString(KEY_GLASS_STYLE, settings.glassStyle.id)
             .putBoolean(KEY_USE_CUSTOM_HUE, settings.useCustomHue)
             .putFloat(KEY_CUSTOM_HUE, settings.customHue)
             .putFloat(KEY_CUSTOM_SAT, settings.customSaturation)
             .putFloat(KEY_GLASS_OPACITY, settings.glassOpacity)
             .putFloat(KEY_CORNER_RADIUS, settings.cornerRadiusDp)
             .putBoolean(KEY_BORDER_GLOW, settings.borderGlow)
+
             .putBoolean(KEY_CLOCK_24H, settings.clockUse24Hour)
+            .putBoolean(KEY_CLOCK_SECONDS, settings.clockShowSeconds)
+            .putBoolean(KEY_CLOCK_SHOW_DATE, settings.clockShowDate)
+            .putFloat(KEY_CLOCK_FONT_SIZE, settings.clockFontSizeSp)
             .putString(KEY_CLOCK_LABEL, settings.clockLabel)
+
             .putString(KEY_STATIC_PHOTO, settings.staticPhotoPath)
             .putString(KEY_PHOTO_SHAPE, settings.photoShape.id)
             .putString(KEY_PHOTO_CAPTION, settings.photoCaption)
+            .putInt(KEY_PHOTO_DIM, settings.photoDimPercent)
+
             .putString(KEY_SLIDESHOW_PATHS, encodeStringList(settings.slideshowPaths))
             .putInt(KEY_SLIDESHOW_INDEX, settings.slideshowIndex)
             .putInt(KEY_SLIDESHOW_INTERVAL, settings.slideshowIntervalMinutes)
+            .putBoolean(KEY_SLIDESHOW_SHUFFLE, settings.slideshowShuffle)
+
             .putString(KEY_COUNTER_TITLE, settings.counterTitle)
             .putString(KEY_COUNTER_DATE, settings.counterDateIso)
             .putBoolean(KEY_COUNTER_UP, settings.counterCountUp)
+
             .putString(KEY_NOTES_JSON, encodeNotes(settings.notes))
             .putString(KEY_QUOTES_JSON, encodeStringList(settings.customQuotes))
             .putInt(KEY_QUOTE_INDEX, settings.quoteIndex)
+
+            .putString(KEY_WEATHER_CITY, settings.weatherCity)
+            .putString(KEY_WEATHER_LAT, settings.weatherLat.toString())
+            .putString(KEY_WEATHER_LON, settings.weatherLon.toString())
+            .putInt(KEY_WEATHER_TEMP, settings.weatherTempC)
+            .putInt(KEY_WEATHER_FEELS, settings.weatherFeelsC)
+            .putFloat(KEY_WEATHER_WIND, settings.weatherWindMs.toFloat())
+            .putInt(KEY_WEATHER_CODE, settings.weatherCode)
+            .putBoolean(KEY_WEATHER_LOADED, settings.weatherHasLoaded)
+
+            .putString(KEY_HABIT_TITLE, settings.habitTitle)
+            .putString(KEY_HABIT_UNIT, settings.habitUnit)
+            .putInt(KEY_HABIT_COUNT, settings.habitCount)
+            .putInt(KEY_HABIT_GOAL, settings.habitGoal.coerceAtLeast(1))
+            .putBoolean(KEY_HABIT_AUTO_RESET, settings.habitAutoResetDaily)
+            .putString(KEY_HABIT_LAST_DATE, LocalDate.now().toString())
             .apply()
     }
 
@@ -127,14 +214,23 @@ object WidgetPreferences {
         return if (merged.isEmpty()) DEFAULT_QUOTES else merged
     }
 
-    fun advanceSlideshow(context: Context): WidgetSettings {
+    fun stepSlideshow(context: Context, delta: Int): WidgetSettings {
         val current = load(context)
-        if (current.slideshowPaths.isEmpty()) return current
-        val nextIndex = (current.slideshowIndex + 1) % current.slideshowPaths.size
+        val size = current.slideshowPaths.size
+        if (size == 0) return current
+        val nextIndex = if (current.slideshowShuffle && size > 1) {
+            var r = Random.nextInt(size)
+            if (r == current.slideshowIndex) r = (r + 1) % size
+            r
+        } else {
+            ((current.slideshowIndex + delta) % size + size) % size
+        }
         val updated = current.copy(slideshowIndex = nextIndex)
         save(context, updated)
         return updated
     }
+
+    fun advanceSlideshow(context: Context): WidgetSettings = stepSlideshow(context, 1)
 
     fun advanceQuote(context: Context): WidgetSettings {
         val current = load(context)
@@ -152,6 +248,13 @@ object WidgetPreferences {
             if (idx == noteIndex) item.copy(done = !item.done) else item
         }
         val updated = current.copy(notes = updatedNotes)
+        save(context, updated)
+        return updated
+    }
+
+    fun adjustHabit(context: Context, delta: Int): WidgetSettings {
+        val current = load(context)
+        val updated = current.copy(habitCount = (current.habitCount + delta).coerceIn(0, 999))
         save(context, updated)
         return updated
     }

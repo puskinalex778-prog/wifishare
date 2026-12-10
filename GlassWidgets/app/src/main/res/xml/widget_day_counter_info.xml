@@ -6,5 +6,9 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="3600000"
     android:initialLayout="@layout/widget_day_counter"
+    android:previewImage="@drawable/preview_day_counter"
+    android:description="@string/desc_day_counter"
+    android:configure="com.glasswidgets.app.MainActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />

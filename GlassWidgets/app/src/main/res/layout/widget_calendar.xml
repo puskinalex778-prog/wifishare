@@ -10,5 +10,6 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scaleType="fitXY"
+        android:src="@drawable/preview_calendar"
         android:contentDescription="@string/widget_calendar" />
 </FrameLayout>

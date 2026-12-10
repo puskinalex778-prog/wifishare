@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="240dp"
+    android:height="120dp"
+    android:viewportWidth="240"
+    android:viewportHeight="120">
+    <path android:fillColor="#E6141022" android:strokeColor="#FB923C" android:strokeWidth="2.5"
+        android:pathData="M20,8 h200 a16,16 0 0 1 16,16 v72 a16,16 0 0 1 -16,16 h-200 a16,16 0 0 1 -16,-16 v-72 a16,16 0 0 1 16,-16 z" />
+    <!-- Sun & Cloud -->
+    <path android:fillColor="#FB923C" android:pathData="M56,34 A18,18 0 1,1 55.9,34 Z" />
+    <path android:fillColor="#EEFFFFFF" android:pathData="M42,62 h36 a12,12 0 0 1 0,24 h-36 a12,12 0 0 1 0,-24 z" />
+    <!-- +22° lines -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M116,44 L168,44" />
+    <path android:strokeColor="#FB923C" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M116,66 L196,66" />
+    <path android:strokeColor="#88CBD5E1" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M116,84 L178,84" />
+</vector>

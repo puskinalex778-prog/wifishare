@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+    <!-- Back stacked card -->
+    <path android:fillColor="#66241438" android:strokeColor="#77A855F7" android:strokeWidth="2"
+        android:pathData="M36,12 h116 a16,16 0 0 1 16,16 v104 a16,16 0 0 1 -16,16 h-116 a16,16 0 0 1 -16,-16 v-104 a16,16 0 0 1 16,-16 z" />
+    <!-- Front photo card -->
+    <path android:fillColor="#EB161024" android:strokeColor="#F472B6" android:strokeWidth="3"
+        android:pathData="M24,26 h116 a16,16 0 0 1 16,16 v108 a16,16 0 0 1 -16,16 h-116 a16,16 0 0 1 -16,-16 v-108 a16,16 0 0 1 16,-16 z" />
+    <path android:fillColor="#F472B6" android:pathData="M112,56 A12,12 0 1,1 111.9,56 Z" />
+    <path android:fillColor="#6638BDF8" android:pathData="M20,144 L62,86 L98,126 L120,100 L144,144 Z" />
+    <!-- Dots indicator -->
+    <path android:fillColor="#F472B6" android:pathData="M68,153 A4,4 0 1,1 67.9,153 Z" />
+    <path android:fillColor="#66FFFFFF" android:pathData="M82,153 A3.5,3.5 0 1,1 81.9,153 Z" />
+    <path android:fillColor="#66FFFFFF" android:pathData="M96,153 A3.5,3.5 0 1,1 95.9,153 Z" />
+</vector>

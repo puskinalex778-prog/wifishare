@@ -6,5 +6,9 @@
     android:targetCellHeight="3"
     android:updatePeriodMillis="3600000"
     android:initialLayout="@layout/widget_calendar"
+    android:previewImage="@drawable/preview_calendar"
+    android:description="@string/desc_calendar"
+    android:configure="com.glasswidgets.app.MainActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="120dp"
+    android:viewportWidth="220"
+    android:viewportHeight="120">
+    <path android:fillColor="#E6141022" android:strokeColor="#38BDF8" android:strokeWidth="2.5"
+        android:pathData="M20,8 h180 a16,16 0 0 1 16,16 v72 a16,16 0 0 1 -16,16 h-180 a16,16 0 0 1 -16,-16 v-72 a16,16 0 0 1 16,-16 z" />
+    <!-- Minus button -->
+    <path android:fillColor="#22FFFFFF" android:strokeColor="#66FFFFFF" android:strokeWidth="1.5"
+        android:pathData="M36,42 A18,18 0 1,1 35.9,42 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:pathData="M29,60 L43,60" />
+    <!-- Water drop center -->
+    <path android:fillColor="#38BDF8" android:pathData="M110,28 C110,28 92,50 92,63 A18,18 0 1,0 128,63 C128,50 110,28 110,28 Z" />
+    <!-- Plus button -->
+    <path android:fillColor="#33F472B6" android:strokeColor="#F472B6" android:strokeWidth="1.8"
+        android:pathData="M184,42 A18,18 0 1,1 183.9,42 Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:pathData="M177,60 L191,60 M184,53 L184,67" />
+    <!-- Bottom progress -->
+    <path android:strokeColor="#33FFFFFF" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M48,96 L172,96" />
+    <path android:strokeColor="#38BDF8" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M48,96 L138,96" />
+</vector>

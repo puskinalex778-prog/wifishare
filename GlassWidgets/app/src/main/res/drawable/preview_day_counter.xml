@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="120dp"
+    android:viewportWidth="200"
+    android:viewportHeight="120">
+    <path android:fillColor="#E6141022" android:strokeColor="#FB7185" android:strokeWidth="2.5"
+        android:pathData="M20,8 h160 a16,16 0 0 1 16,16 v72 a16,16 0 0 1 -16,16 h-160 a16,16 0 0 1 -16,-16 v-72 a16,16 0 0 1 16,-16 z" />
+    <path android:strokeColor="#99FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M65,26 L135,26" />
+    <!-- Big number 30 -->
+    <path android:strokeColor="#FB7185" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M68,44 L90,44 L90,60 L72,60 M90,60 L90,78 L68,78" />
+    <path android:strokeColor="#FB7185" android:strokeWidth="6" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M110,44 h20 v34 h-20 z" />
+    <!-- Progress bar -->
+    <path android:strokeColor="#33FFFFFF" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M42,95 L158,95" />
+    <path android:strokeColor="#FB7185" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M42,95 L122,95" />
+</vector>

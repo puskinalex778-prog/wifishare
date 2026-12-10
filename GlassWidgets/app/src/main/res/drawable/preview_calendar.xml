@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="220dp"
+    android:height="180dp"
+    android:viewportWidth="220"
+    android:viewportHeight="180">
+    <path android:fillColor="#E6141022" android:strokeColor="#F472B6" android:strokeWidth="2.5"
+        android:pathData="M20,8 h180 a16,16 0 0 1 16,16 v132 a16,16 0 0 1 -16,16 h-180 a16,16 0 0 1 -16,-16 v-132 a16,16 0 0 1 16,-16 z" />
+    <!-- Month bar -->
+    <path android:strokeColor="#F472B6" android:strokeWidth="6" android:strokeLineCap="round" android:pathData="M28,30 L105,30" />
+    <!-- Calendar grid dots + highlighted today -->
+    <path android:fillColor="#66FFFFFF" android:pathData="M36,62 a4,4 0 1,1 -0.1,0 z M62,62 a4,4 0 1,1 -0.1,0 z M88,62 a4,4 0 1,1 -0.1,0 z M114,62 a4,4 0 1,1 -0.1,0 z M140,62 a4,4 0 1,1 -0.1,0 z M166,62 a4,4 0 1,1 -0.1,0 z M190,62 a4,4 0 1,1 -0.1,0 z" />
+    <path android:fillColor="#AAFFFFFF" android:pathData="M36,92 a4,4 0 1,1 -0.1,0 z M62,92 a4,4 0 1,1 -0.1,0 z M88,92 a4,4 0 1,1 -0.1,0 z M140,92 a4,4 0 1,1 -0.1,0 z M166,92 a4,4 0 1,1 -0.1,0 z M190,92 a4,4 0 1,1 -0.1,0 z" />
+    <!-- Glowing today circle -->
+    <path android:fillColor="#F472B6" android:pathData="M114,81 A11,11 0 1,1 113.9,81 Z" />
+    <path android:fillColor="#AAFFFFFF" android:pathData="M36,122 a4,4 0 1,1 -0.1,0 z M62,122 a4,4 0 1,1 -0.1,0 z M88,122 a4,4 0 1,1 -0.1,0 z M114,122 a4,4 0 1,1 -0.1,0 z M140,122 a4,4 0 1,1 -0.1,0 z M166,122 a4,4 0 1,1 -0.1,0 z M190,122 a4,4 0 1,1 -0.1,0 z" />
+    <path android:fillColor="#AAFFFFFF" android:pathData="M36,148 a4,4 0 1,1 -0.1,0 z M62,148 a4,4 0 1,1 -0.1,0 z M88,148 a4,4 0 1,1 -0.1,0 z M114,148 a4,4 0 1,1 -0.1,0 z" />
+</vector>

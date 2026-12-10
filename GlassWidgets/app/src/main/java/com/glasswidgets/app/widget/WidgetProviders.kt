@@ -32,9 +32,15 @@ class SlideshowWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action == WidgetUpdater.ACTION_SLIDESHOW_NEXT) {
-            WidgetPreferences.advanceSlideshow(context)
-            WidgetUpdater.updateSlideshowWidget(context)
+        when (intent.action) {
+            WidgetUpdater.ACTION_SLIDESHOW_NEXT -> {
+                WidgetPreferences.stepSlideshow(context, 1)
+                WidgetUpdater.updateSlideshowWidget(context)
+            }
+            WidgetUpdater.ACTION_SLIDESHOW_PREV -> {
+                WidgetPreferences.stepSlideshow(context, -1)
+                WidgetUpdater.updateSlideshowWidget(context)
+            }
         }
     }
 }
@@ -98,6 +104,41 @@ class QuoteWidgetProvider : AppWidgetProvider() {
         if (intent.action == WidgetUpdater.ACTION_NEXT_QUOTE) {
             WidgetPreferences.advanceQuote(context)
             WidgetUpdater.updateQuoteWidget(context)
+        }
+    }
+}
+
+class WeatherWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetUpdater.updateWeatherWidget(context)
+        WidgetScheduler.enqueueWeatherSyncNow(context)
+        WidgetScheduler.schedulePeriodicRefresh(context)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        if (intent.action == WidgetUpdater.ACTION_REFRESH_WEATHER) {
+            WidgetScheduler.enqueueWeatherSyncNow(context)
+        }
+    }
+}
+
+class HabitWidgetProvider : AppWidgetProvider() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        WidgetUpdater.updateHabitWidget(context)
+    }
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            WidgetUpdater.ACTION_HABIT_INC -> {
+                WidgetPreferences.adjustHabit(context, 1)
+                WidgetUpdater.updateHabitWidget(context)
+            }
+            WidgetUpdater.ACTION_HABIT_DEC -> {
+                WidgetPreferences.adjustHabit(context, -1)
+                WidgetUpdater.updateHabitWidget(context)
+            }
         }
     }
 }

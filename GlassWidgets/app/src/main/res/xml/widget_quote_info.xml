@@ -6,5 +6,9 @@
     android:targetCellHeight="2"
     android:updatePeriodMillis="3600000"
     android:initialLayout="@layout/widget_quote"
+    android:previewImage="@drawable/preview_quote"
+    android:description="@string/desc_quote"
+    android:configure="com.glasswidgets.app.MainActivity"
+    android:widgetFeatures="reconfigurable|configuration_optional"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen" />
