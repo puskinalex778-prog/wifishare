@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlassWidgets</string>
+    <string name="widget_digital_clock">Glass • Цифровые часы</string>
+    <string name="widget_analog_clock">Glass • Аналоговые часы</string>
+    <string name="widget_photo">Glass • Фото на экран</string>
+    <string name="widget_slideshow">Glass • Меняющиеся фото</string>
+    <string name="widget_day_counter">Glass • Счётчик дней</string>
+    <string name="widget_notes">Glass • Заметки и Чек-лист</string>
+    <string name="widget_calendar">Glass • Календарь</string>
+    <string name="widget_system">Glass • Батарея и Система</string>
+    <string name="widget_quote">Glass • Цитата дня</string>
+</resources>

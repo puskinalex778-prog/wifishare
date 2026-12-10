@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- Minimalist glass clock ring + 12 hour ticks -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#55FFFFFF"
+        android:strokeWidth="2.5"
+        android:pathData="M100,14 A86,86 0 1,1 99.9,14 Z" />
+    <!-- 12, 3, 6, 9 main markers -->
+    <path android:strokeColor="#F8FAFC" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M100,22 L100,34" />
+    <path android:strokeColor="#F8FAFC" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M178,100 L166,100" />
+    <path android:strokeColor="#F8FAFC" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M100,178 L100,166" />
+    <path android:strokeColor="#F8FAFC" android:strokeWidth="4" android:strokeLineCap="round" android:pathData="M22,100 L34,100" />
+    <!-- Subtle intermediate hour dots -->
+    <path android:fillColor="#99CBD5E1" android:pathData="M139,32 A3,3 0 1,1 138.9,32 Z" />
+    <path android:fillColor="#99CBD5E1" android:pathData="M168,61 A3,3 0 1,1 167.9,61 Z" />
+    <path android:fillColor="#99CBD5E1" android:pathData="M168,139 A3,3 0 1,1 167.9,139 Z" />
+    <path android:fillColor="#99CBD5E1" android:pathData="M139,168 A3,3 0 1,1 138.9,168 Z" />
+    <path android:fillColor="#99CBD5E1" android:pathData="M61,168 A3,3 0 1,1 60.9,168 Z" />
+    <path android:fillColor="#99CBD5E1" android:pathData="M32,139 A3,3 0 1,1 31.9,139 Z" />
+    <path android:fillColor="#99CBD5E1" android:pathData="M32,61 A3,3 0 1,1 31.9,61 Z" />
+    <path android:fillColor="#99CBD5E1" android:pathData="M61,32 A3,3 0 1,1 60.9,32 Z" />
+</vector>
