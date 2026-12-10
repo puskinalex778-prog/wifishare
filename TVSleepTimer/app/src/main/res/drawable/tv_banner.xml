@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="#0F172A"
+        android:pathData="M0,0 L320,0 L320,180 L0,180 Z" />
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M16,16 L304,16 Q312,16 312,24 L312,156 Q312,164 304,164 L16,164 Q8,164 8,156 L8,24 Q8,16 16,16 Z" />
+    <!-- Power icon on left -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M107,60 A36,36 0 1,1 73,60"
+        android:strokeWidth="8"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M90,48 L90,82"
+        android:strokeWidth="8"
+        android:strokeColor="#38BDF8"
+        android:strokeLineCap="round" />
+    <!-- Clock hands on right -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M210,54 A36,36 0 1,1 209.99,54"
+        android:strokeWidth="6"
+        android:strokeColor="#94A3B8" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M210,70 L210,90 L226,98"
+        android:strokeWidth="6"
+        android:strokeColor="#F8FAFC"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

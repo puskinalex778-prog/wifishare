@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TV Таймер</string>
+    <string name="app_title">TV Таймер выключения</string>
+    <string name="app_subtitle">Универсальный таймер сна для Android TV / X96 Max</string>
+    <string name="admin_description">Используется для перевода приставки в спящий режим без Root-прав, как при нажатии кнопки питания на пульте.</string>
+    <string name="accessibility_label">TV Таймер (выключение экрана)</string>
+    <string name="accessibility_description">Позволяет выключить экран / перевести приставку в сон по окончании таймера без Root-прав (Android 9+).</string>
+</resources>
