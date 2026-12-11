@@ -323,20 +323,23 @@ private fun ModernTopHeader(settings: WidgetSettings, accent: Color) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "GlassWidgets",
                         color = Color.White,
                         fontSize = 24.sp,
-                        fontWeight = FontWeight.ExtraBold
+                        fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = "2.0",
+                        text = "2.1",
                         color = Color(0xFF07070E),
                         fontSize = 11.sp,
                         fontWeight = FontWeight.ExtraBold,
+                        maxLines = 1,
+                        softWrap = false,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(accent)
@@ -344,11 +347,14 @@ private fun ModernTopHeader(settings: WidgetSettings, accent: Color) {
                     )
                 }
                 Text(
-                    text = "11 подписанных виджетов • живая настройка",
+                    text = "11 виджетов • живая настройка",
                     color = Color(0xFF94A3B8),
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
+            Spacer(Modifier.width(12.dp))
             Box(
                 modifier = Modifier
                     .clip(CircleShape)
@@ -360,7 +366,10 @@ private fun ModernTopHeader(settings: WidgetSettings, accent: Color) {
                     text = if (settings.useCustomHue) "Свой спектр" else settings.palette.displayName,
                     color = accent,
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -375,7 +384,7 @@ private fun ModernBottomBar(
 ) {
     val tabs = listOf(
         Triple(0, "Виджеты (11)", Icons.Rounded.Widgets),
-        Triple(1, "Стиль стекла и цвет", Icons.Rounded.Palette)
+        Triple(1, "Стиль и цвет", Icons.Rounded.Palette)
     )
     Box(
         modifier = Modifier
@@ -406,7 +415,7 @@ private fun ModernBottomBar(
                         .clip(RoundedCornerShape(20.dp))
                         .background(if (active) accent.copy(alpha = 0.24f) else Color.Transparent)
                         .clickable { onSelect(idx) }
-                        .padding(vertical = 11.dp),
+                        .padding(horizontal = 8.dp, vertical = 11.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -416,12 +425,15 @@ private fun ModernBottomBar(
                         tint = if (active) accent else Color(0xFF94A3B8),
                         modifier = Modifier.size(18.dp)
                     )
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
                     Text(
                         text = title,
                         color = if (active) Color.White else Color(0xFF94A3B8),
                         fontSize = 13.sp,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
