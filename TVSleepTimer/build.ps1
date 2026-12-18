@@ -24,7 +24,7 @@ $Keystore = Join-Path $BuildDir "tvsleeptimer.keystore"
 
 $UnsignedApk = Join-Path $BuildDir "TVSleepTimer-unsigned.apk"
 $AlignedApk = Join-Path $BuildDir "TVSleepTimer-aligned.apk"
-$FinalApk = Join-Path $ProjectDir "TVSleepTimer_v1.apk"
+$FinalApk = Join-Path $ProjectDir "TVSleepTimer_v2.apk"
 
 if (Test-Path $BuildDir) { Remove-Item -Recurse -Force $BuildDir }
 New-Item -ItemType Directory -Force -Path $CompiledRes, $GenDir, $ClassesDir, $DexDir | Out-Null

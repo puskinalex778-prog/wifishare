@@ -1,62 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="420dp"
+    android:layout_width="480dp"
     android:layout_height="wrap_content"
     android:background="@drawable/overlay_bg"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:padding="22dp">
+    android:paddingStart="28dp"
+    android:paddingEnd="28dp"
+    android:paddingTop="24dp"
+    android:paddingBottom="24dp">
 
-    <TextView
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Приставка скоро выключится"
-        android:textColor="#F8FAFC"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginEnd="12dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_power_warn" />
+
+        <TextView
+            android:id="@+id/tvOverlayTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Приставка скоро выключится"
+            android:textColor="#F8FAFC"
+            android:textSize="21sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/tvOverlayCountdown"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="14dp"
+        android:layout_marginTop="12dp"
         android:fontFamily="monospace"
-        android:text="30 сек"
-        android:textColor="#38BDF8"
-        android:textSize="36sp"
+        android:text="40 сек"
+        android:textColor="#FB7185"
+        android:textSize="46sp"
         android:textStyle="bold" />
+
+    <ProgressBar
+        android:id="@+id/pbOverlayProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="10dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
+        android:max="40000"
+        android:progress="40000"
+        android:progressDrawable="@drawable/progress_warning_bar" />
+
+    <TextView
+        android:id="@+id/tvOverlaySubtitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="18dp"
+        android:gravity="center"
+        android:text="Нажмите «Отменить» на пульте, чтобы продолжить просмотр"
+        android:textColor="#CBD5E1"
+        android:textSize="14sp" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="horizontal">
 
         <Button
             android:id="@+id/btnOverlayCancel"
             android:layout_width="0dp"
-            android:layout_height="50dp"
-            android:layout_weight="1"
-            android:layout_marginEnd="10dp"
+            android:layout_height="54dp"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1.15"
             android:background="@drawable/btn_danger"
             android:focusable="true"
             android:text="Отменить"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnOverlayPlus15"
             android:layout_width="0dp"
-            android:layout_height="50dp"
+            android:layout_height="54dp"
             android:layout_weight="1"
             android:background="@drawable/btn_accent"
             android:focusable="true"
             android:text="+15 мин"
             android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>

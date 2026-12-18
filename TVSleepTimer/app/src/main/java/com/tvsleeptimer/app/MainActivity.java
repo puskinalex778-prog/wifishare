@@ -27,8 +27,12 @@ public class MainActivity extends Activity {
 
     private TextView tvDeviceInfo;
     private TextView tvActiveMethodBadge;
+    private CountdownRingView countdownRing;
     private TextView tvCountdown;
+    private TextView tvRingHint;
+    private TextView tvTimerHeadline;
     private TextView tvTimerStatus;
+    private TextView tvScheduledClock;
     private TextView tvRootStatus;
     private TextView tvRootDetail;
 
@@ -37,6 +41,7 @@ public class MainActivity extends Activity {
     private Button btnAccessibility;
     private Button btnOverlay;
     private Button btnPauseMedia;
+    private Button btnTestOverlay;
     private Button btnTestPowerOff;
 
     private SharedPreferences prefs;
@@ -60,6 +65,7 @@ public class MainActivity extends Activity {
 
         bindViews();
         setupListeners();
+        attachTvFocusAnimations();
 
         tvDeviceInfo.setText(Build.MODEL + " • Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
 
@@ -75,8 +81,12 @@ public class MainActivity extends Activity {
     private void bindViews() {
         tvDeviceInfo = findViewById(R.id.tvDeviceInfo);
         tvActiveMethodBadge = findViewById(R.id.tvActiveMethodBadge);
+        countdownRing = findViewById(R.id.countdownRing);
         tvCountdown = findViewById(R.id.tvCountdown);
+        tvRingHint = findViewById(R.id.tvRingHint);
+        tvTimerHeadline = findViewById(R.id.tvTimerHeadline);
         tvTimerStatus = findViewById(R.id.tvTimerStatus);
+        tvScheduledClock = findViewById(R.id.tvScheduledClock);
         tvRootStatus = findViewById(R.id.tvRootStatus);
         tvRootDetail = findViewById(R.id.tvRootDetail);
 
@@ -85,7 +95,26 @@ public class MainActivity extends Activity {
         btnAccessibility = findViewById(R.id.btnAccessibility);
         btnOverlay = findViewById(R.id.btnOverlay);
         btnPauseMedia = findViewById(R.id.btnPauseMedia);
+        btnTestOverlay = findViewById(R.id.btnTestOverlay);
         btnTestPowerOff = findViewById(R.id.btnTestPowerOff);
+    }
+
+    private void attachTvFocusAnimations() {
+        int[] presetIds = {
+                R.id.btn15m, R.id.btn30m, R.id.btn45m,
+                R.id.btn60m, R.id.btn90m, R.id.btn120m,
+                R.id.btnMinus5, R.id.btnPlus5, R.id.btnPlus15, R.id.btnCancel
+        };
+        for (int id : presetIds) {
+            TvFocusHelper.attach(findViewById(id), 1.05f);
+        }
+        TvFocusHelper.attach(btnCheckRoot, 1.03f);
+        TvFocusHelper.attach(btnDeviceAdmin, 1.03f);
+        TvFocusHelper.attach(btnAccessibility, 1.03f);
+        TvFocusHelper.attach(btnOverlay, 1.03f);
+        TvFocusHelper.attach(btnPauseMedia, 1.03f);
+        TvFocusHelper.attach(btnTestOverlay, 1.04f);
+        TvFocusHelper.attach(btnTestPowerOff, 1.04f);
     }
 
     private void setupListeners() {
@@ -112,7 +141,6 @@ public class MainActivity extends Activity {
         });
 
         btnCheckRoot.setOnClickListener(v -> runRootCheck(true));
-
         btnDeviceAdmin.setOnClickListener(v -> onDeviceAdminClick());
         btnAccessibility.setOnClickListener(v -> openAccessibilitySettings());
         btnOverlay.setOnClickListener(v -> openOverlaySettings());
@@ -121,6 +149,12 @@ public class MainActivity extends Activity {
             boolean current = prefs.getBoolean(TimerService.KEY_PAUSE_MEDIA, true);
             prefs.edit().putBoolean(TimerService.KEY_PAUSE_MEDIA, !current).apply();
             updatePermissionsUi();
+        });
+
+        btnTestOverlay.setOnClickListener(v -> {
+            Intent intent = new Intent(this, TimerService.class);
+            intent.setAction(TimerService.ACTION_PREVIEW_WARNING);
+            startTimerServiceCompat(intent);
         });
 
         btnTestPowerOff.setOnClickListener(v -> confirmTestPowerOff());
@@ -167,13 +201,13 @@ public class MainActivity extends Activity {
                 btnCheckRoot.setEnabled(true);
 
                 if (result.status == RootChecker.Status.GRANTED) {
-                    tvRootStatus.setText("Root: АКТИВЕН (uid=0)");
+                    tvRootStatus.setText("● Root: АКТИВЕН (uid=0)");
                     tvRootStatus.setTextColor(Color.parseColor("#4ADE80"));
                 } else if (result.status == RootChecker.Status.DENIED_OR_PENDING) {
-                    tvRootStatus.setText("Root: НАЙДЕН, НО НЕТ ДОСТУПА");
+                    tvRootStatus.setText("● Root: НАЙДЕН, НО НЕТ ДОСТУПА");
                     tvRootStatus.setTextColor(Color.parseColor("#FACC15"));
                 } else {
-                    tvRootStatus.setText("Root: НЕ НАЙДЕН (режим без Root)");
+                    tvRootStatus.setText("● Root: НЕ НАЙДЕН (режим без Root)");
                     tvRootStatus.setTextColor(Color.parseColor("#38BDF8"));
                 }
                 tvRootDetail.setText(result.details);
@@ -349,16 +383,16 @@ public class MainActivity extends Activity {
             btnAccessibility.setTextColor(Color.parseColor("#64748B"));
         }
 
-        btnOverlay.setText("Окно поверх видео (30с): " + (overlayActive ? "ВКЛ ✓" : "ВЫКЛ"));
-        btnOverlay.setTextColor(Color.parseColor(overlayActive ? "#4ADE80" : "#F8FAFC"));
+        btnOverlay.setText("Окно поверх экрана (40с): " + (overlayActive ? "ВКЛ ✓" : "ВЫКЛ"));
+        btnOverlay.setTextColor(Color.parseColor(overlayActive ? "#4ADE80" : "#FACC15"));
 
         btnPauseMedia.setText("Пауза видео перед выключением: " + (pauseMedia ? "ВКЛ ✓" : "ВЫКЛ"));
         btnPauseMedia.setTextColor(Color.parseColor(pauseMedia ? "#38BDF8" : "#94A3B8"));
 
         PowerController.Method method = PowerController.getBestAvailableMethod(this, hasRoot);
-        tvActiveMethodBadge.setText("Метод: " + method.label);
+        tvActiveMethodBadge.setText("● " + method.label);
         if (method == PowerController.Method.NONE) {
-            tvActiveMethodBadge.setTextColor(Color.parseColor("#F87171"));
+            tvActiveMethodBadge.setTextColor(Color.parseColor("#FB7185"));
         } else if (method == PowerController.Method.ROOT_POWER_KEY) {
             tvActiveMethodBadge.setTextColor(Color.parseColor("#4ADE80"));
         } else {
@@ -369,16 +403,33 @@ public class MainActivity extends Activity {
     private void updateTimerUi() {
         if (TimerService.isRunning()) {
             long rem = TimerService.getRemainingMs();
+            long total = Math.max(1L, TimerService.getTotalDurationMs());
+            float progress = Math.max(0f, Math.min(1f, (float) rem / (float) total));
+            boolean isWarning = rem <= TimerService.WARNING_THRESHOLD_MS;
+
+            countdownRing.setState(true, progress, isWarning);
             tvCountdown.setText(TimerService.formatDuration(rem));
-            tvCountdown.setTextColor(rem <= 30_000L ? Color.parseColor("#F87171") : Color.parseColor("#38BDF8"));
+            tvCountdown.setTextColor(Color.parseColor(isWarning ? "#FB7185" : "#F8FAFC"));
+            tvRingHint.setText(isWarning ? "ВЫКЛЮЧЕНИЕ" : "ОСТАЛОСЬ");
+            tvRingHint.setTextColor(Color.parseColor(isWarning ? "#FB7185" : "#38BDF8"));
 
             String endClock = new SimpleDateFormat("HH:mm:ss", Locale.getDefault())
                     .format(new Date(TimerService.getTargetWallTimeMs()));
-            tvTimerStatus.setText("Таймер активен • Выключение в " + endClock);
+            tvTimerHeadline.setText(TimerService.isPreviewMode() ? "Тест окна (40 сек)" : "Таймер активен");
+            tvTimerStatus.setText("Можете свернуть приложение и смотреть фильмы — таймер работает в фоне.");
+            tvScheduledClock.setText("Выключение в " + endClock);
+            tvScheduledClock.setTextColor(Color.parseColor(isWarning ? "#FB7185" : "#4ADE80"));
         } else {
+            countdownRing.setState(false, 0f, false);
             tvCountdown.setText("00:00:00");
-            tvCountdown.setTextColor(Color.parseColor("#64748B"));
-            tvTimerStatus.setText("Таймер не запущен — выберите время ниже");
+            tvCountdown.setTextColor(Color.parseColor("#94A3B8"));
+            tvRingHint.setText("ОЖИДАНИЕ");
+            tvRingHint.setTextColor(Color.parseColor("#64748B"));
+
+            tvTimerHeadline.setText("Таймер выключен");
+            tvTimerStatus.setText("Выберите время ниже на пульте. За 40 секунд до выключения появится окно с кнопкой «Отменить».");
+            tvScheduledClock.setText("Предупреждение за 40 сек");
+            tvScheduledClock.setTextColor(Color.parseColor("#38BDF8"));
         }
     }
 
